@@ -73,15 +73,15 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
 
 # Register CORS Middleware using configured ALLOWED_ORIGINS
-if settings.ALLOWED_ORIGINS:
+if settings.allowed_origins_list:
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.ALLOWED_ORIGINS,
+        allow_origins=settings.allowed_origins_list,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    logger.info(f"CORS middleware configured for origins: {settings.ALLOWED_ORIGINS}")
+    logger.info(f"CORS middleware configured for origins: {settings.allowed_origins_list}")
 else:
     logger.warning("CORS middleware: No origins specified. Server is locked.")
 

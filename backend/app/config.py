@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 
     FERNET_SECRET_KEY: str
 
-    ALLOWED_ORIGINS: list[str] = []
+    ALLOWED_ORIGINS: str = ""
 
     META_APP_ID: Optional[str] = None
     META_APP_SECRET: Optional[str] = None
@@ -46,23 +46,21 @@ class Settings(BaseSettings):
             return v.replace("postgresql://", "postgresql+asyncpg://", 1)
         return v
 
-    @field_validator("ALLOWED_ORIGINS", mode="before")
-    @classmethod
-    def validate_allowed_origins(cls, v: any) -> list[str]:
-        if not v:
+    @property
+    def allowed_origins_list(self) -> list[str]:
+        if not self.ALLOWED_ORIGINS:
             return []
-        if isinstance(v, list):
-            return v
-        if isinstance(v, str):
-            v = v.strip()
-            if v.startswith("[") and v.endswith("]"):
-                import json
-                try:
-                    return json.loads(v)
-                except Exception:
-                    pass
-            return [x.strip() for x in v.split(",") if x.strip()]
-        return []
+        v = self.ALLOWED_ORIGINS.strip()
+        if (v.startswith("'") and v.endswith("'")) or (v.startswith('"') and v.endswith('"')):
+            v = v[1:-1].strip()
+        if v.startswith("[") and v.endswith("]"):
+            import json
+            try:
+                json_str = v.replace("'", '"')
+                return json.loads(json_str)
+            except Exception:
+                pass
+        return [x.strip() for x in v.split(",") if x.strip()]
 
 
 settings = Settings()
