@@ -1,0 +1,40 @@
+services:
+  # 1. FastAPI Backend Web Service
+  - type: web
+    name: atom-backend
+    env: docker
+    repo: https://github.com/nishal-md/ATOM-AUTOMATION.git
+    branch: main
+    dockerContext: backend
+    dockerfilePath: backend/Dockerfile
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: INTERNAL_SERVICE_SECRET
+        value: c0a3b1923e21484584bf737066a953c2e24c2d981e51f641697456111802d326
+      - key: APP_ENV
+        value: production
+      - key: ALLOWED_ORIGINS
+        value: '["https://stinking-handwrite-procedure.ngrok-free.dev"]' # Will be updated with production frontend URL
+
+  # 2. Next.js Frontend Web Service
+  - type: web
+    name: atom-frontend
+    env: node
+    repo: https://github.com/nishal-md/ATOM-AUTOMATION.git
+    branch: main
+    buildCommand: cd next-app && npm install && npx prisma generate && npm run build
+    startCommand: cd next-app && npm start
+    envVars:
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        value: https://mbimrafortzzlieuoyab.supabase.co
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1iaW1yYWZvcnR6emxpZXVveWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDAxOTksImV4cCI6MjA5NzgxNjE5OX0.9JC--hgKBZQf3gVe17VP-G4tx3E6LfEDOOMg2QL9J1Y
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: INTERNAL_API_URL
+        value: http://localhost:8000 # Since they run on the same network or we can use the service URL
+      - key: INTERNAL_SERVICE_SECRET
+        value: c0a3b1923e21484584bf737066a953c2e24c2d981e51f641697456111802d326
