@@ -26,8 +26,17 @@ export async function GET(request: NextRequest) {
     );
 
     if (!response.ok) {
-      const err = await response.json();
-      return NextResponse.json(err, { status: response.status });
+      const errText = await response.text();
+      console.error("FastAPI Backend GET Error Response:", errText);
+      try {
+        const err = JSON.parse(errText);
+        return NextResponse.json(err, { status: response.status });
+      } catch {
+        return NextResponse.json(
+          { error: errText.substring(0, 500) || "Backend GET failed" },
+          { status: response.status }
+        );
+      }
     }
 
     const data = await response.json();
@@ -80,8 +89,17 @@ export async function PUT(request: NextRequest) {
     );
 
     if (!response.ok) {
-      const err = await response.json();
-      return NextResponse.json(err, { status: response.status });
+      const errText = await response.text();
+      console.error("FastAPI Backend PUT Error Response:", errText);
+      try {
+        const err = JSON.parse(errText);
+        return NextResponse.json(err, { status: response.status });
+      } catch {
+        return NextResponse.json(
+          { error: errText.substring(0, 500) || "Backend PUT failed" },
+          { status: response.status }
+        );
+      }
     }
 
     const data = await response.json();
